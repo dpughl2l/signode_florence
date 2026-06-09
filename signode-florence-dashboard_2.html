@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>L2L × Signode Florence — Production & Scrap Dashboard (Mock-up)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --green-900:#0A2A20; --green-800:#0E3B2E; --green-700:#14513C; --green-600:#1C6A4E;
+    --lime:#C7F03C; --lime-deep:#9FD400; --lime-soft:#EAF9C4;
+    --bg:#F2F5F0; --card:#FFFFFF; --ink:#10201A; --muted:#5E6F66; --line:#E2E8E1;
+    --amber:#E6A23C; --rust:#CF6038; --rust-soft:#F6E2D7; --steel:#3E7CA8;
+    --shadow:0 1px 2px rgba(16,32,26,.04), 0 8px 24px rgba(16,32,26,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:0 0 64px}
+  .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  header{background:var(--green-800);color:#EAF3EC;position:relative;overflow:hidden}
+  header .coil{position:absolute;right:-90px;top:-90px;width:300px;height:300px;opacity:.16;pointer-events:none}
+  .bar{max-width:1180px;margin:0 auto;padding:20px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{display:flex;align-items:baseline;gap:2px;font-family:'Sofia Sans';font-weight:800;font-size:26px;letter-spacing:-.5px;color:#fff}
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);display:inline-block;margin:0 1px 2px 0}
+  .crossmark{font-family:'Sofia Sans';font-weight:600;font-size:15px;color:var(--lime);opacity:.95;border-left:1px solid rgba(255,255,255,.22);padding-left:14px}
+  .ctx{margin-left:auto;text-align:right}
+  .ctx .site{font-family:'Sofia Sans';font-weight:700;font-size:16px;color:#fff}
+  .ctx .sub{font-size:12.5px;color:#A9C6B5;letter-spacing:.2px}
+  .ribbon{max-width:1180px;margin:0 auto;padding:0 28px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-size:11.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;background:rgba(199,240,60,.16);color:var(--lime);border:1px solid rgba(199,240,60,.35);padding:4px 10px;border-radius:999px}
+  .badge.flow{background:rgba(62,124,168,.18);color:#Bcdcef;border-color:rgba(62,124,168,.45);display:inline-flex;align-items:center;gap:6px}
+  .badge.flow svg{width:12px;height:12px}
+
+  nav.tabs{max-width:1180px;margin:0 auto;padding:0 28px;display:flex;gap:6px;transform:translateY(1px)}
+  .tab{font-family:'Sofia Sans';font-weight:600;font-size:15px;color:#9FBBAC;background:transparent;border:none;cursor:pointer;padding:13px 20px 12px;border-radius:10px 10px 0 0}
+  .tab[aria-selected="true"]{background:var(--bg);color:var(--green-800)}
+  .tab:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+
+  main{max-width:1180px;margin:0 auto;padding:26px 28px 0}
+  .view[hidden]{display:none}
+  .h2{font-family:'Sofia Sans';font-weight:700;font-size:19px;margin:2px 0 2px;letter-spacing:-.2px}
+  .lede{color:var(--muted);font-size:13.5px;max-width:64ch;margin-bottom:18px}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow)}
+  .kpi .lbl{font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .kpi .val{font-family:'Sofia Sans';font-weight:800;font-size:27px;letter-spacing:-.5px;margin-top:7px;line-height:1}
+  .kpi .unit{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+  .kpi .foot{font-size:11.5px;color:var(--muted);margin-top:7px}
+  .kpi .foot b{color:var(--rust);font-weight:600}
+  .kpi.feet{background:linear-gradient(160deg,var(--green-800),var(--green-700));border-color:var(--green-700)}
+  .kpi.feet .lbl{color:#A9C6B5}.kpi.feet .val{color:#fff}.kpi.feet .unit{color:var(--lime)}.kpi.feet .foot{color:#A9C6B5}
+  .kpi.pounds{border-color:#cfe0c9;background:linear-gradient(160deg,#FBFEF4,#F1F8E2)}
+  .kpi.pounds .val{color:var(--green-800)}.kpi.pounds .unit{color:var(--lime-deep)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h3{font-family:'Sofia Sans';font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .card h3 .pip{width:7px;height:14px;border-radius:2px;background:var(--lime)}
+  .card .note{font-size:12px;color:var(--muted);margin-top:3px}
+  .card .note .src{color:var(--steel);font-weight:600}
+  .chart-wrap{position:relative;height:330px;margin-top:14px}
+  .chart-wrap.tall{height:340px}
+  .chart-wrap.short{height:170px}
+  .grid{display:grid;grid-template-columns:1fr 1.05fr;gap:18px}
+  .grid .card{margin-bottom:0}
+
+  /* paired stat (static, populated) */
+  .pair{display:flex;align-items:stretch;gap:0;margin-top:16px}
+  .node{flex:1;min-width:110px;background:#F7FAF6;border:1px solid var(--line);border-radius:13px;padding:15px 14px;text-align:center}
+  .node .nlbl{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .node .nval{font-family:'Sofia Sans';font-weight:800;font-size:25px;letter-spacing:-.5px;margin-top:5px;line-height:1.05}
+  .node .nunit{font-size:12px;color:var(--muted);font-weight:600}
+  .node.out{background:var(--green-800);border-color:var(--green-800)}
+  .node.out .nlbl{color:var(--lime)}.node.out .nval{color:#fff}.node.out .nunit{color:#A9C6B5}
+  .plus{display:flex;align-items:center;justify-content:center;width:38px;color:var(--green-600);flex:0 0 auto;font-family:'Sofia Sans';font-weight:700;font-size:18px}
+
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)}
+  th.grp{text-align:center;color:var(--green-700)}
+  td.feet{color:var(--green-700);font-weight:600}
+  td.lbs{color:var(--lime-deep);font-weight:600}
+  td.note-cell{text-align:left;color:var(--muted);font-size:12px;max-width:220px}
+  tr.down td{color:var(--rust)}
+  tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:none;color:var(--ink)}
+  .pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px}
+  .pill.ok{background:var(--lime-soft);color:#3C5A0A}
+  .pill.lo{background:var(--rust-soft);color:#8A3713}
+
+  footer{max-width:1180px;margin:26px auto 0;padding:18px 28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:880px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.ctx{margin-left:0;text-align:left;width:100%}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="coil" viewBox="0 0 200 200" fill="none" stroke="#C7F03C" stroke-width="3">
+    <circle cx="100" cy="100" r="20"/><circle cx="100" cy="100" r="40"/><circle cx="100" cy="100" r="60"/>
+    <circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="98"/>
+  </svg>
+  <div class="bar">
+    <div class="brand"><span class="logo"><span class="dot"></span>L2L</span><span class="crossmark">Signode</span></div>
+    <div class="ctx">
+      <div class="site">Florence, KY &middot; Strapping &middot; Line OL1</div>
+      <div class="sub">Operator Portal + MyDevices &middot; Shift data 06/09/2026</div>
+    </div>
+  </div>
+  <div class="ribbon">
+    <span class="badge">Illustrative mock-up</span>
+    <span class="badge flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="19" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg>Feet &amp; pounds posted by Flow Engine</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Dashboards">
+    <button class="tab" id="tab-prod" role="tab" aria-selected="true" aria-controls="view-prod">Production · Feet &amp; Pounds</button>
+    <button class="tab" id="tab-scrap" role="tab" aria-selected="false" aria-controls="view-scrap">Scrap · Units &amp; Pounds</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ PRODUCTION ============ -->
+  <section class="view" id="view-prod" role="tabpanel" aria-labelledby="tab-prod">
+    <div class="h2">Production output — feet &amp; pounds, hour by hour</div>
+    <p class="lede">Flow Engine converts each pitch and posts <strong>both feet and pounds</strong> to the board, so the line reads in whichever unit the team needs — no manual math.</p>
+
+    <div class="kpis">
+      <div class="kpi feet">
+        <div class="lbl">Feet produced</div>
+        <div class="val tnum" id="k-feet">—</div><span class="unit">ft</span>
+        <div class="foot">14 pitches today</div>
+      </div>
+      <div class="kpi pounds">
+        <div class="lbl">Pounds produced</div>
+        <div class="val tnum" id="k-lbs">—</div><span class="unit">lb</span>
+        <div class="foot">Flow Engine</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Demand attainment</div>
+        <div class="val tnum">56<span class="unit">%</span></div>
+        <div class="foot"><b>44,300 ft short</b> of 100,800</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Avg OEE</div>
+        <div class="val tnum">56<span class="unit">%</span></div>
+        <div class="foot">shift average</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Line-down</div>
+        <div class="val tnum">4<span class="unit">hrs</span></div>
+        <div class="foot"><b>11a–2p</b> wet material</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="pip"></span>Feet &amp; pounds by hour</h3>
+      <p class="note">Bars = feet produced (left axis) &middot; line = pounds (right axis) &middot; dashed = feet demand. <span class="src">Both values populated by Flow Engine.</span></p>
+      <div class="chart-wrap tall"><canvas id="prodChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="pip"></span>Pitch detail</h3>
+      <p class="note">Each pitch shows the operator count alongside the Flow Engine feet &amp; pounds.</p>
+      <table>
+        <thead>
+          <tr><th rowspan="2">Hour</th><th rowspan="2">Crew</th><th rowspan="2">Units</th><th class="grp" colspan="2">Flow Engine</th><th rowspan="2">Demand (ft)</th><th rowspan="2">OEE</th><th rowspan="2" class="note-cell">Operator note</th></tr>
+          <tr><th>Feet</th><th>Pounds</th></tr>
+        </thead>
+        <tbody id="prodRows"></tbody>
+        <tfoot id="prodFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SCRAP ============ -->
+  <section class="view" id="view-scrap" role="tabpanel" aria-labelledby="tab-scrap" hidden>
+    <div class="h2">Scrap visibility — units &amp; pounds</div>
+    <p class="lede">Scrap is captured in units and Flow Engine posts the matching <strong>pounds</strong> of material loss, ranked by cause so the floor attacks the vital few first.</p>
+
+    <div class="kpis">
+      <div class="kpi feet">
+        <div class="lbl">Scrap units</div>
+        <div class="val tnum">80</div><span class="unit">units</span>
+        <div class="foot">06/07–06/10</div>
+      </div>
+      <div class="kpi pounds">
+        <div class="lbl">Material loss</div>
+        <div class="val tnum" id="k-scraplb">—</div><span class="unit">lb</span>
+        <div class="foot">Flow Engine</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Scrap rate</div>
+        <div class="val tnum">0.16<span class="unit">%</span></div>
+        <div class="foot">of 50,005 produced</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Top line</div>
+        <div class="val" style="font-size:21px">PET L5</div>
+        <div class="foot">64 units · 80%</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Top cause</div>
+        <div class="val" style="font-size:21px">Edge trim</div>
+        <div class="foot">sample category</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3><span class="pip"></span>Scrap, both ways</h3>
+        <p class="note">Count and weight, side by side. <span class="src">Pounds populated by Flow Engine.</span></p>
+        <div class="pair">
+          <div class="node"><div class="nlbl">Scrap logged</div><div class="nval tnum">80</div><div class="nunit">units</div></div>
+          <div class="plus">+</div>
+          <div class="node out"><div class="nlbl">Material loss</div><div class="nval tnum" id="s-lb">—</div><div class="nunit">pounds</div></div>
+        </div>
+        <h3 style="margin-top:22px"><span class="pip"></span>Scrap by line</h3>
+        <p class="note">Real export — PET Line 5 vs PPY Line 4.</p>
+        <div class="chart-wrap short"><canvas id="machineChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="pip"></span>Scrap Pareto — by cause</h3>
+        <p class="note"><span class="pill lo">sample categories</span> &nbsp;Export was line-level only; these illustrate the cause breakdown. Swap in real reason codes.</p>
+        <div class="chart-wrap tall"><canvas id="paretoChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>L2L Connected Workforce Platform &middot; Mock-up for Signode Florence, KY</span>
+    <span>Feet &amp; pounds posted via Flow Engine &middot; figures illustrative</span>
+  </footer>
+</main>
+
+<script>
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const GREEN=css('--green-800'), LIME=css('--lime-deep'), RUST=css('--rust'), MUTED=css('--muted'), LINE=css('--line');
+Chart.defaults.font.family="Inter, sans-serif"; Chart.defaults.font.size=12; Chart.defaults.color=MUTED;
+
+/* ---- Conversion constants (in production these come from Flow Engine; here they generate the demo values) ---- */
+const LB_PER_1000FT   = 9.2;   // strap weight spec — set to Signode PET/PPY product sheet
+const LB_PER_SCRAP_U  = 0.20;  // avg scrap piece weight
+
+/* ---- Real OL1 data (06/09/2026). 'u' = operator-portal units (= feet here). ---- */
+const PITCHES=[
+ {h:"12 AM",crew:"C",ft:5400,d:7200,oee:75,n:"L/B mill jam — cleaned rolls"},
+ {h:"1 AM",crew:"C",ft:4100,d:7200,oee:56,n:"Mill stopped cleaning rolls; called maint."},
+ {h:"2 AM",crew:"C",ft:5900,d:7200,oee:82,n:"L/B edge; good material flow"},
+ {h:"3 AM",crew:"C",ft:6200,d:7200,oee:86,n:"Mixing bin auger 3 not turning"},
+ {h:"4 AM",crew:"C",ft:6300,d:7200,oee:88,n:"Mixing bin auger 3 not turning"},
+ {h:"5 AM",crew:"C",ft:6300,d:7200,oee:88,n:"Mixing bin auger 3 not turning"},
+ {h:"6 AM",crew:"C",ft:6200,d:7200,oee:86,n:"Mixing bin auger 3 not turning"},
+ {h:"8 AM",crew:"A",ft:5500,d:7200,oee:76,n:"Mixing bin tagged out"},
+ {h:"9 AM",crew:"A",ft:5100,d:7200,oee:71,n:"Mill stop — had to reset"},
+ {h:"10 AM",crew:"A",ft:5500,d:7200,oee:76,n:"Low bay empty — mixing bin off"},
+ {h:"11 AM",crew:"A",ft:0,d:7200,oee:0,n:"Stopped — wet material"},
+ {h:"12 PM",crew:"A",ft:0,d:7200,oee:0,n:"Line down"},
+ {h:"1 PM",crew:"A",ft:0,d:7200,oee:0,n:"Line down"},
+ {h:"2 PM",crew:"A",ft:0,d:7200,oee:0,n:"Line down"},
+];
+PITCHES.forEach(p=>{ p.u=p.ft; p.lbs=p.ft*LB_PER_1000FT/1000; });
+const TOT_FT = PITCHES.reduce((s,p)=>s+p.ft,0);
+const TOT_LB = PITCHES.reduce((s,p)=>s+p.lbs,0);
+const TOT_U  = PITCHES.reduce((s,p)=>s+p.u,0);
+
+/* ---- Tabs ---- */
+const tabs=[document.getElementById('tab-prod'),document.getElementById('tab-scrap')];
+const views={'tab-prod':'view-prod','tab-scrap':'view-scrap'};
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.setAttribute('aria-selected', x===t));
+  Object.entries(views).forEach(([tid,vid])=>document.getElementById(vid).hidden=(tid!==t.id));
+}));
+
+/* ---- Production chart: feet bars (left) + pounds line (right) + demand dashed ---- */
+new Chart(document.getElementById('prodChart'),{
+  data:{labels:PITCHES.map(p=>p.h),datasets:[
+    {type:'bar',label:'Feet',data:PITCHES.map(p=>p.ft),yAxisID:'y',
+     backgroundColor:PITCHES.map(p=>p.ft===0?RUST:LIME),borderRadius:5,maxBarThickness:30,order:3},
+    {type:'line',label:'Feet demand',data:PITCHES.map(p=>p.d),yAxisID:'y',
+     borderColor:GREEN,borderDash:[5,4],borderWidth:2,pointRadius:0,tension:0,order:2},
+    {type:'line',label:'Pounds',data:PITCHES.map(p=>p.lbs),yAxisID:'y1',
+     borderColor:'#3E7CA8',backgroundColor:'#3E7CA8',borderWidth:2.5,pointRadius:2.5,tension:.3,order:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,padding:16}},
+      tooltip:{callbacks:{label:c=>c.dataset.label==='Pounds'?`Pounds: ${fmt(c.parsed.y)} lb`:`${c.dataset.label}: ${fmt(c.parsed.y)} ft`}}},
+    scales:{
+      y:{beginAtZero:true,position:'left',grid:{color:LINE},ticks:{callback:v=>fmt(v)},title:{display:true,text:'feet'}},
+      y1:{beginAtZero:true,position:'right',grid:{display:false},ticks:{callback:v=>fmt(v)+' lb'},title:{display:true,text:'pounds'}},
+      x:{grid:{display:false}}}}
+});
+
+/* ---- Production table ---- */
+document.getElementById('prodRows').innerHTML=PITCHES.map(p=>{
+  const lo=p.oee<70;
+  return `<tr class="${p.ft===0?'down':''}">
+    <td>${p.h}</td><td>${p.crew}</td><td class="tnum">${fmt(p.u)}</td>
+    <td class="tnum feet">${fmt(p.ft)}</td><td class="tnum lbs">${fmt(p.lbs)}</td>
+    <td class="tnum">${fmt(p.d)}</td>
+    <td><span class="pill ${lo?'lo':'ok'}">${p.oee}%</span></td>
+    <td class="note-cell">${p.n}</td></tr>`;
+}).join('');
+document.getElementById('prodFoot').innerHTML=
+  `<tr><td>Total</td><td></td><td class="tnum">${fmt(TOT_U)}</td>
+   <td class="tnum">${fmt(TOT_FT)}</td><td class="tnum">${fmt(TOT_LB)}</td>
+   <td class="tnum">100,800</td><td></td><td></td></tr>`;
+document.getElementById('k-feet').textContent=fmt(TOT_FT);
+document.getElementById('k-lbs').textContent=fmt(TOT_LB);
+
+/* ---- Scrap ---- */
+const scrapLb = 80*LB_PER_SCRAP_U;
+document.getElementById('s-lb').textContent=fmt(scrapLb);
+document.getElementById('k-scraplb').textContent=fmt(scrapLb);
+
+new Chart(document.getElementById('machineChart'),{
+  type:'bar',
+  data:{labels:['PET Line 5','PPY Line 4'],datasets:[{data:[64,16],backgroundColor:[GREEN,LIME],borderRadius:5,maxBarThickness:46}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmt(c.parsed.x)} units · ${fmt(c.parsed.x*LB_PER_SCRAP_U)} lb`}}},
+    scales:{x:{beginAtZero:true,grid:{color:LINE}},y:{grid:{display:false}}}}
+});
+
+const SAMPLE_PARETO=[
+  {c:"Edge trim",v:26},{c:"Width out of spec",v:19},{c:"Startup / purge",v:14},
+  {c:"Color / streak",v:11},{c:"Splice",v:6},{c:"Contamination",v:4}
+];
+let run=0;const tot=SAMPLE_PARETO.reduce((s,x)=>s+x.v,0);
+const cum=SAMPLE_PARETO.map(x=>{run+=x.v;return Math.round(run/tot*100)});
+new Chart(document.getElementById('paretoChart'),{
+  data:{labels:SAMPLE_PARETO.map(x=>x.c),datasets:[
+    {type:'bar',label:'Units',data:SAMPLE_PARETO.map(x=>x.v),backgroundColor:LIME,borderRadius:5,maxBarThickness:42,yAxisID:'y',order:2},
+    {type:'line',label:'Cumulative %',data:cum,borderColor:RUST,borderWidth:2,pointRadius:3,pointBackgroundColor:RUST,tension:.25,yAxisID:'y1',order:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,padding:16}},
+      tooltip:{callbacks:{label:c=>c.dataset.label==='Units'?`${fmt(c.parsed.y)} units · ${fmt(c.parsed.y*LB_PER_SCRAP_U)} lb`:`Cumulative: ${c.parsed.y}%`}}},
+    scales:{
+      y:{beginAtZero:true,position:'left',grid:{color:LINE},title:{display:true,text:'units'}},
+      y1:{beginAtZero:true,max:100,position:'right',grid:{display:false},ticks:{callback:v=>v+'%'}},
+      x:{grid:{display:false},ticks:{maxRotation:30,minRotation:0,font:{size:11}}}}}
+});
+</script>
+</body>
+</html>
